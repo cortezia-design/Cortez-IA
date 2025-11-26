@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Cortez IA – Connexion à votre boîte mail</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --bg: #f5f5f7;
+      --card-bg: #ffffff;
+      --border-subtle: #e5e5ea;
+      --text-main: #111111;
+      --text-soft: #6e6e73;
+      --accent: #0071e3;
+      --accent-soft: rgba(0, 113, 227, 0.08);
+      --radius-card: 28px;
+      --radius-field: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #ffffff 0, #f5f5f7 42%, #e5e5ea 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 16px;
+      color: var(--text-main);
+    }
+
+    .shell {
+      width: 100%;
+      max-width: 960px;
+      background: var(--card-bg);
+      border-radius: var(--radius-card);
+      box-shadow:
+        0 20px 60px rgba(0, 0, 0, 0.06),
+        0 0 0 1px rgba(0, 0, 0, 0.04);
+      padding: 32px 32px 28px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+      gap: 32px;
+    }
+
+    @media (max-width: 820px) {
+      .shell {
+        grid-template-columns: minmax(0, 1fr);
+        padding: 24px 18px 22px;
+        border-radius: 22px;
+      }
+    }
+
+    .brand {
+      padding-right: 24px;
+      border-right: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    @media (max-width: 820px) {
+      .brand {
+        padding-right: 0;
+        padding-bottom: 18px;
+        border-right: none;
+        border-bottom: 1px solid var(--border-subtle);
+      }
+    }
+
+    .logo-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      background: radial-gradient(circle at 20% 0, #ffffff 0, #d1d1d6 45%, #a1a1aa 80%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow:
+        0 8px 16px rgba(0, 0, 0, 0.08),
+        0 0 0 0.5px rgba(0, 0, 0, 0.08);
+      overflow: hidden;
+    }
+
+    .logo-mark img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .logo-text-main {
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    .logo-text-sub {
+      font-size: 12px;
+      color: var(--text-soft);
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: #f5f5f7;
+      border: 1px solid var(--border-subtle);
+      font-size: 11px;
+      color: var(--text-soft);
+      width: fit-content;
+      margin-top: 6px;
+    }
+
+    .tag-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #34c759;
+    }
+
+    h1 {
+      font-size: 26px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      margin-top: 6px;
+    }
+
+    .highlight {
+      color: var(--accent);
+    }
+
+    .lead {
+      font-size: 14px;
+      color: var(--text-soft);
+      line-height: 1.6;
+      margin-top: 6px;
+      max-width: 420px;
+    }
+
+    .benefits {
+      margin-top: 10px;
+      display: grid;
+      gap: 6px;
+      font-size: 13px;
+      color: #1c1c1e;
+    }
+
+    .benefit {
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+    }
+
+    .bullet {
+      width: 4px;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--accent);
+      margin-top: 6px;
+    }
+
+    .trust {
+      margin-top: 14px;
+      font-size: 11px;
+      color: var(--text-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .trust-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .lock-icon {
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      background: #f5f5f7;
+    }
+
+    .providers-line {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      font-size: 11px;
+      color: var(--text-soft);
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background: #fafafa;
+    }
+
+    /* COLONNE FORMULAIRE */
+
+    .form-col {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .panel {
+      border-radius: 20px;
+      padding: 18px 18px 20px;
+      border: 1px solid var(--border-subtle);
+      background: #fbfbfd;
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 6px;
+      gap: 8px;
+    }
+
+    .panel-title {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .panel-sub {
+      font-size: 11px;
+      color: var(--text-soft);
+    }
+
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 4px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    label {
+      font-size: 12px;
+      color: #1c1c1e;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+
+    label span.hint {
+      font-size: 11px;
+      color: var(--text-soft);
+      font-weight: 400;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      border-radius: var(--radius-field);
+      border: 1px solid var(--border-subtle);
+      padding: 9px 11px;
+      font-size: 13px;
+      outline: none;
+      background: #ffffff;
+      color: #111111;
+      transition: border 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+      -webkit-appearance: none;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 68px;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+      background: #ffffff;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (max-width: 560px) {
+      .row-2 {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    /* BOUTONS FOURNISSEURS */
+
+    .providers-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    @media (max-width: 560px) {
+      .providers-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .provider-btn {
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background: #ffffff;
+      padding: 6px 8px;
+      font-size: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: border 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+
+    .provider-btn span.icon {
+      font-size: 13px;
+    }
+
+    .provider-btn span.label {
+      font-weight: 500;
+    }
+
+    .provider-btn.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .helper-text {
+      font-size: 11px;
+      color: var(--text-soft);
+      margin-top: 2px;
+    }
+
+    .btn-row {
+      margin-top: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    button[type="submit"] {
+      border-radius: 999px;
+      border: none;
+      padding: 9px 18px;
+      font-size: 13px;
+      font-weight: 600;
+      background: var(--accent);
+      color: #ffffff;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 10px 24px rgba(0, 113, 227, 0.35);
+      transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.1s ease;
+    }
+
+    button[type="submit"]:hover {
+      filter: brightness(1.03);
+      transform: translateY(-1px);
+      box-shadow: 0 16px 30px rgba(0, 113, 227, 0.4);
+    }
+
+    button[type="submit"]:active {
+      transform: translateY(0);
+      box-shadow: 0 6px 16px rgba(0, 113, 227, 0.35);
+    }
+
+    button[disabled] {
+      opacity: 0.6;
+      cursor: default;
+      box-shadow: none;
+      transform: none;
+    }
+
+    .btn-loader {
+      width: 12px;
+      height: 12px;
+      border-radius: 999px;
+      border: 2px solid rgba(255, 255, 255, 0.5);
+      border-top-color: transparent;
+      animation: spin 0.6s linear infinite;
+      display: none;
+    }
+
+    button.loading .btn-loader {
+      display: inline-block;
+    }
+
+    .btn-text {
+      display: inline-block;
+    }
+
+    .tiny-note {
+      font-size: 10px;
+      color: var(--text-soft);
+    }
+
+    .error-message {
+      margin-top: 6px;
+      font-size: 11px;
+      color: #d70015;
+      display: none;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <!-- COLONNE GAUCHE -->
+    <section class="brand">
+      <div class="logo-row">
+        <div class="logo-mark">
+          <img src="logo-cortez-ia.png" alt="Cortez IA" />
+        </div>
+        <div>
+          <div class="logo-text-main">Cortez IA</div>
+          <div class="logo-text-sub">Assistant email pour thérapeutes</div>
+          <div class="tag">
+            <span class="tag-dot"></span>
+            Configuration sécurisée en 2 minutes
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <h1>Connectons votre <span class="highlight">boîte mail</span> à votre assistant.</h1>
+        <p class="lead">
+          Nous utilisons vos informations pour paramétrer votre assistant Cortez IA :
+          réponses automatiques, propositions de créneaux et gestion fluide des demandes.
+        </p>
+      </div>
+
+      <div class="benefits">
+        <div class="benefit">
+          <div class="bullet"></div>
+          <div>Installation réalisée pour vous, sans réglages techniques complexes.</div>
+        </div>
+        <div class="benefit">
+          <div class="bullet"></div>
+          <div>Priorisation des demandes importantes : nouveaux clients, urgences, annulations.</div>
+        </div>
+        <div class="benefit">
+          <div class="bullet"></div>
+          <div>Style d’écriture fidèle à votre cadre, vos valeurs et vos tarifs.</div>
+        </div>
+      </div>
+
+      <div class="trust">
+        <div class="trust-row">
+          <div class="lock-icon">🔒</div>
+          <div>Vos données restent confidentielles. Aucune information n’est revendue ni réutilisée à d’autres fins.</div>
+        </div>
+        <div class="providers-line">
+          Fournisseurs pris en charge :
+          <span class="pill">Gmail</span>
+          <span class="pill">Outlook</span>
+          <span class="pill">Yahoo</span>
+          <span class="pill">Autres (IMAP)</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- COLONNE DROITE : FORMULAIRE -->
+    <section class="form-col">
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title">Informations principales</div>
+            <div class="panel-sub">Dites-nous sur quelle boîte mail vous travaillez.</div>
+          </div>
+          <div class="panel-sub">Étape 1 sur 1</div>
+        </div>
+
+        <form id="cortez-form">
+          <div class="row-2">
+            <div class="field">
+              <label for="nom">
+                Nom
+                <span class="hint">ex. Dupont</span>
+              </label>
+              <input id="nom" name="nom" type="text" required />
+            </div>
+            <div class="field">
+              <label for="prenom">
+                Prénom
+                <span class="hint">ex. Claire</span>
+              </label>
+              <input id="prenom" name="prenom" type="text" required />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="email_contact">
+              Email de contact
+              <span class="hint">où nous pouvons vous répondre</span>
+            </label>
+            <input id="email_contact" name="email_contact" type="email" required />
+          </div>
+
+          <div class="field">
+            <label>
+              Fournisseur de votre boîte mail
+              <span class="hint">sélectionnez ci-dessous</span>
+            </label>
+            <input type="hidden" id="fournisseur" name="fournisseur" value="Gmail" />
+            <div class="providers-grid" id="providers-grid">
+              <button type="button" class="provider-btn active" data-provider="Gmail">
+                <span class="icon">📧</span>
+                <span class="label">Gmail</span>
+              </button>
+              <button type="button" class="provider-btn" data-provider="Outlook">
+                <span class="icon">📨</span>
+                <span class="label">Outlook</span>
+              </button>
+              <button type="button" class="provider-btn" data-provider="Yahoo">
+                <span class="icon">✉️</span>
+                <span class="label">Yahoo</span>
+              </button>
+              <button type="button" class="provider-btn" data-provider="Autre">
+                <span class="icon">⚙️</span>
+                <span class="label">Autre</span>
+              </button>
+            </div>
+            <p class="helper-text">
+              Si vous cochez <b>Autre</b>, nous vérifierons avec vous la compatibilité (IMAP).
+            </p>
+          </div>
+
+          <div class="field">
+            <label for="email_a_connecter">
+              Adresse email à connecter à l’assistant
+              <span class="hint">ex. contact@votre-nom.fr</span>
+            </label>
+            <input id="email_a_connecter" name="email_a_connecter" type="email" required />
+          </div>
+
+          <div class="field">
+            <label for="objectif">
+              Objectif principal
+              <span class="hint">pour Cortez IA</span>
+            </label>
+            <select id="objectif" name="objectif" required>
+              <option value="">Choisissez une option</option>
+              <option value="Gagner du temps sur les réponses">Gagner du temps sur les réponses</option>
+              <option value="Mieux gérer les demandes de rendez-vous">Mieux gérer les demandes de rendez-vous</option>
+              <option value="Filtrer les sollicitations et le spam">Filtrer les sollicitations et le spam</option>
+              <option value="Tout automatiser au maximum">Tout automatiser au maximum</option>
+            </select>
+          </div>
+
+          <div class="row-2">
+            <div class="field">
+              <label for="volume_emails">
+                Volume moyen d’emails par jour
+              </label>
+              <select id="volume_emails" name="volume_emails">
+                <option value="">Sélectionnez</option>
+                <option value="- de 10">Moins de 10</option>
+                <option value="10 - 30">Entre 10 et 30</option>
+                <option value="30 - 60">Entre 30 et 60</option>
+                <option value="60+">Plus de 60</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="delai_reponse">
+                Délai de réponse souhaité
+              </label>
+              <select id="delai_reponse" name="delai_reponse">
+                <option value="">Sélectionnez</option>
+                <option value="Quelques heures">Quelques heures</option>
+                <option value="24 heures">Sous 24 heures</option>
+                <option value="48 heures">Sous 48 heures</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="instructions">
+              Précisions importantes
+              <span class="hint">style d’écriture, règles, tarifs…</span>
+            </label>
+            <textarea id="instructions" name="instructions" placeholder="Ex : Ne jamais proposer de réduction, ne pas répondre le week-end, style chaleureux mais professionnel."></textarea>
+          </div>
+
+          <div class="btn-row">
+            <button type="submit" id="submit-btn">
+              <div class="btn-loader" aria-hidden="true"></div>
+              <span class="btn-text">Envoyer mes informations</span>
+            </button>
+            <p class="tiny-note">
+              Une fois validé, vous serez redirigé vers un récapitulatif clair de la configuration.
+            </p>
+          </div>
+
+          <div class="error-message" id="error-message">
+            Une erreur est survenue lors de l’envoi. Vérifiez votre connexion et réessayez.
+          </div>
+        </form>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // Gestion des boutons fournisseurs (sélection)
+    const providerButtons = document.querySelectorAll(".provider-btn");
+    const providerInput = document.getElementById("fournisseur");
+
+    providerButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        providerButtons.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        providerInput.value = btn.dataset.provider;
+      });
+    });
+
+    // Envoi au webhook Make + redirection
+    const form = document.getElementById("cortez-form");
+    const submitBtn = document.getElementById("submit-btn");
+    const errorBox = document.getElementById("error-message");
+
+    // Mets bien ton webhook Make ici :
+    const WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbxIVbr6d_pbxFE0HPV4QgWhRgrF2FEBhaTbLjJi_9xSI3Xzr0Exl_PUMS5M0F_SNhH1hw/exec";
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      errorBox.style.display = "none";
+      submitBtn.disabled = true;
+      submitBtn.classList.add("loading");
+
+      const formData = new FormData(form);
+      const payload = {};
+      formData.forEach((value, key) => {
+        payload[key] = value;
+      });
+
+      try {
+        await fetch(WEBHOOK_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(payload)
+        });
+
+        // On suppose que c’est OK et on redirige
+        window.location.href = "merci.html";
+      } catch (err) {
+        console.error(err);
+        errorBox.style.display = "block";
+        submitBtn.disabled = false;
+        submitBtn.classList.remove("loading");
+      }
+    });
+  </script>
+</body>
+</html>
